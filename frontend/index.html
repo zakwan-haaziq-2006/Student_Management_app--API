@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <meta name="description" content="A modern student management dashboard for managing placement data, tracking CGPA, internships, and placement status.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                </div>
+                <h1>Student<span>Hub</span></h1>
+            </div>
+            <div class="header-actions">
+                <div class="search-bar" id="search-bar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="number" id="search-input" placeholder="Search by Student ID..." min="1">
+                    <button id="search-btn" class="btn-icon" title="Search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="add-student-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Add Student
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Stats -->
+    <section class="stats-section">
+        <div class="stat-card" id="stat-total">
+            <div class="stat-icon stat-icon-total">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value" id="total-students">—</span>
+                <span class="stat-label">Total Students</span>
+            </div>
+        </div>
+        <div class="stat-card" id="stat-placed">
+            <div class="stat-icon stat-icon-placed">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value" id="placed-students">—</span>
+                <span class="stat-label">Placed</span>
+            </div>
+        </div>
+        <div class="stat-card" id="stat-not-placed">
+            <div class="stat-icon stat-icon-not-placed">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value" id="not-placed-students">—</span>
+                <span class="stat-label">Not Placed</span>
+            </div>
+        </div>
+        <div class="stat-card" id="stat-avg-cgpa">
+            <div class="stat-icon stat-icon-cgpa">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                    <polyline points="17 6 23 6 23 12"/>
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value" id="avg-cgpa">—</span>
+                <span class="stat-label">Avg CGPA</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Table Section -->
+    <main class="main-content">
+        <div class="table-header">
+            <h2>Student Records</h2>
+            <div class="table-controls">
+                <button class="btn btn-ghost" id="refresh-btn" title="Refresh data">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading student data...</p>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-wrapper" id="table-wrapper" style="display:none;">
+            <table id="student-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>CGPA</th>
+                        <th>Internships</th>
+                        <th>Projects</th>
+                        <th>Workshops</th>
+                        <th>Aptitude</th>
+                        <th>Soft Skills</th>
+                        <th>Extra Curr.</th>
+                        <th>Placement Train.</th>
+                        <th>SSC</th>
+                        <th>HSC</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="display:none;">
+            <button class="btn btn-ghost" id="prev-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                Previous
+            </button>
+            <div class="page-info" id="page-info">Page 1 of 1</div>
+            <button class="btn btn-ghost" id="next-btn" disabled>
+                Next
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 6 15 12 9 18"/></svg>
+            </button>
+        </div>
+
+        <!-- Empty / Error States -->
+        <div class="empty-state" id="empty-state" style="display:none;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.4">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <line x1="23" y1="11" x2="17" y2="11"/>
+            </svg>
+            <p>No students found.</p>
+        </div>
+    </main>
+
+    <!-- ===== ADD/EDIT MODAL ===== -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="student-modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Student</h3>
+                <button class="btn-icon modal-close" id="modal-close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="student-form" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="f-StudentID">Student ID</label>
+                        <input type="number" id="f-StudentID" name="StudentID" required min="1" placeholder="e.g. 10001">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-CGPA">CGPA</label>
+                        <input type="number" id="f-CGPA" name="CGPA" required step="0.1" min="0" max="10" placeholder="e.g. 8.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-Internships">Internships</label>
+                        <input type="number" id="f-Internships" name="Internships" required min="0" placeholder="e.g. 2">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-Projects">Projects</label>
+                        <input type="number" id="f-Projects" name="Projects" required min="0" placeholder="e.g. 3">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-Workshops">Workshops / Certifications</label>
+                        <input type="number" id="f-Workshops" name="Workshops/Certifications" required min="0" placeholder="e.g. 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-Aptitude">Aptitude Test Score</label>
+                        <input type="number" id="f-Aptitude" name="Aptitude Test Score" required min="0" max="100" placeholder="e.g. 85">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-SoftSkills">Soft Skills Rating</label>
+                        <input type="number" id="f-SoftSkills" name="Soft Skills Rating" required step="0.1" min="0" max="5" placeholder="e.g. 4.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-ExtraCurricular">Extracurricular Activities</label>
+                        <select id="f-ExtraCurricular" name="Extracurricular Activities" required>
+                            <option value="">Select...</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-PlacementTraining">Placement Training</label>
+                        <select id="f-PlacementTraining" name="Placement Training" required>
+                            <option value="">Select...</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-SSC">SSC Marks</label>
+                        <input type="number" id="f-SSC" name="SSC Marks" required min="0" max="100" placeholder="e.g. 78">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-HSC">HSC Marks</label>
+                        <input type="number" id="f-HSC" name="HSC Marks" required min="0" max="100" placeholder="e.g. 82">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-PlacementStatus">Placement Status</label>
+                        <select id="f-PlacementStatus" name="Placement Status" required>
+                            <option value="">Select...</option>
+                            <option value="Placed">Placed</option>
+                            <option value="Not Placed">Not Placed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modal-submit">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== DELETE CONFIRMATION ===== -->
+    <div class="modal-overlay" id="delete-overlay">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="btn-icon modal-close" id="delete-close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="delete-msg">Are you sure you want to delete Student <strong id="delete-id"></strong>? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="delete-cancel">Cancel</button>
+                <button class="btn btn-danger" id="delete-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SEARCH RESULT MODAL ===== -->
+    <div class="modal-overlay" id="search-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Student Details</h3>
+                <button class="btn-icon modal-close" id="search-close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="search-result-body">
+                <!-- Filled dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="search-result-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
